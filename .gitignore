@@ -1,6 +1,6 @@
 # build output
 dist/
-.opencode/
+.opencode/*
 
 # generated types
 .astro/
