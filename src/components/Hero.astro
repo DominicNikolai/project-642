@@ -23,18 +23,21 @@
 </style>
 
 <script>
-  import * as THREE from 'three';
+  import { Scene, PerspectiveCamera, WebGLRenderer, Clock, Group, Mesh, Object3D } from 'three';
+  import { SphereGeometry, TorusGeometry } from 'three';
+  import { MeshPhongMaterial } from 'three';
+  import { DirectionalLight, SpotLight } from 'three';
   import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
   const canvas = document.getElementById("canvas") as HTMLCanvasElement;
-  const scene = new THREE.Scene();
+  const scene = new Scene();
 
   const sizes = {
     width: window.innerWidth,
     height: window.innerHeight
   };
 
-  const camera = new THREE.PerspectiveCamera(
+  const camera = new PerspectiveCamera(
     50,
     sizes.width / sizes.height,
     0.1,
@@ -46,27 +49,27 @@
   camera.position.z = 2;
   scene.add(camera);
 
-  const light = new THREE.DirectionalLight(0x1e90ff);
-  const shine = new THREE.SpotLight(0xfff00);
+  const light = new DirectionalLight(0x1e90ff);
+  const shine = new SpotLight(0xfff00);
 
   light.position.set(1, 1, 0);
   shine.position.set(0, 0, 1);
 
   scene.add(light, shine);
 
-  const material = new THREE.MeshPhongMaterial({
+  const material = new MeshPhongMaterial({
     color: 0xffffff,
     specular: 0x111111,
     shininess: 100,
     flatShading: true
   });
 
-  const sphereGeometry = new THREE.SphereGeometry(0.15, 20, 20);
-  const sphereParent = new THREE.Object3D();
+  const sphereGeometry = new SphereGeometry(0.15, 20, 20);
+  const sphereParent = new Object3D();
   const sphereOffset = 0.5;
 
   for (let i = 0; i < 4; i++) {
-    const mesh = new THREE.Mesh(sphereGeometry, material);
+    const mesh = new Mesh(sphereGeometry, material);
     sphereParent.add(mesh);
   }
 
@@ -76,12 +79,12 @@
   sphereParent.children[2].position.z = sphereOffset;
   sphereParent.children[3].position.z = -sphereOffset;
 
-  const torus = new THREE.Mesh(
-    new THREE.TorusGeometry(0.3, 0.15, 20, 50),
+  const torus = new Mesh(
+    new TorusGeometry(0.3, 0.15, 20, 50),
     material
   );
 
-  const group = new THREE.Group();
+  const group = new Group();
 
   group.add(sphereParent, torus);
   scene.add(group);
@@ -89,7 +92,7 @@
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
 
-  const renderer = new THREE.WebGLRenderer({ canvas });
+  const renderer = new WebGLRenderer({ canvas });
   renderer.setSize(sizes.width, sizes.height);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
@@ -102,7 +105,7 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   });
 
-  const clock = new THREE.Clock();
+  const clock = new Clock();
   const m = 100;
   let r = 0;
 
