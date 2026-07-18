@@ -1,0 +1,127 @@
+<canvas id="canvas" class="webgl"></canvas>
+
+<style is:global>
+  html,body,div,span,applet,object,iframe,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,abbr,acronym,address,big,cite,code,del,dfn,em,img,ins,kbd,q,s,samp,small,strike,strong,sub,sup,tt,var,b,u,i,center,dl,dt,dd,ol,ul,li,fieldset,form,label,legend,table,caption,tbody,tfoot,thead,tr,th,td,article,aside,canvas,details,embed,figure,figcaption,footer,header,hgroup,menu,nav,output,ruby,section,summary,time,mark,audio,video{margin:0;padding:0;border:0;font-size:100%;font:inherit;vertical-align:baseline}article,aside,details,figcaption,figure,footer,header,hgroup,menu,nav,section{display:block}body{line-height:1}ol,ul{list-style:none}blockquote,q{quotes:none}blockquote:before,blockquote:after,q:before,q:after{content:'';content:none}table{border-collapse:collapse;border-spacing:0}
+
+  * {
+    margin: 0;
+    padding: 0;
+  }
+
+  html,
+  body {
+    overflow: hidden;
+  }
+</style>
+
+<style>
+  .webgl {
+    position: fixed;
+    top: 0;
+    left: 0;
+  }
+</style>
+
+<script>
+  import * as THREE from 'three';
+  import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+
+  const canvas = document.getElementById("canvas") as HTMLCanvasElement;
+  const scene = new THREE.Scene();
+
+  const sizes = {
+    width: window.innerWidth,
+    height: window.innerHeight
+  };
+
+  const camera = new THREE.PerspectiveCamera(
+    50,
+    sizes.width / sizes.height,
+    0.1,
+    90
+  );
+
+  camera.position.x = 1;
+  camera.position.y = 1;
+  camera.position.z = 2;
+  scene.add(camera);
+
+  const light = new THREE.DirectionalLight(0x1e90ff);
+  const shine = new THREE.SpotLight(0xfff00);
+
+  light.position.set(1, 1, 0);
+  shine.position.set(0, 0, 1);
+
+  scene.add(light, shine);
+
+  const material = new THREE.MeshPhongMaterial({
+    color: 0xffffff,
+    specular: 0x111111,
+    shininess: 100,
+    flatShading: true
+  });
+
+  const sphereGeometry = new THREE.SphereGeometry(0.15, 20, 20);
+  const sphereParent = new THREE.Object3D();
+  const sphereOffset = 0.5;
+
+  for (let i = 0; i < 4; i++) {
+    const mesh = new THREE.Mesh(sphereGeometry, material);
+    sphereParent.add(mesh);
+  }
+
+  sphereParent.position.x = -sphereOffset;
+  sphereParent.children[0].position.x = sphereOffset;
+  sphereParent.children[1].position.x = -sphereOffset;
+  sphereParent.children[2].position.z = sphereOffset;
+  sphereParent.children[3].position.z = -sphereOffset;
+
+  const torus = new THREE.Mesh(
+    new THREE.TorusGeometry(0.3, 0.15, 20, 50),
+    material
+  );
+
+  const group = new THREE.Group();
+
+  group.add(sphereParent, torus);
+  scene.add(group);
+
+  const controls = new OrbitControls(camera, canvas);
+  controls.enableDamping = true;
+
+  const renderer = new THREE.WebGLRenderer({ canvas });
+  renderer.setSize(sizes.width, sizes.height);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+  window.addEventListener("resize", () => {
+    sizes.width = window.innerWidth;
+    sizes.height = window.innerHeight;
+    camera.aspect = sizes.width / sizes.height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(sizes.width, sizes.height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  });
+
+  const clock = new THREE.Clock();
+  const m = 100;
+  let r = 0;
+
+  const animate = () => {
+    const elapsedTime = clock.getElapsedTime();
+    const time = 0.5 * elapsedTime;
+    r += 0.05;
+
+    sphereParent.rotation.y = r;
+    group.rotation.x = time;
+    group.rotation.y = time;
+    group.rotation.z = time / 2;
+    shine.position.x = Math.sin(r) * m;
+    shine.position.y = Math.cos(r) * m;
+
+    controls.update();
+    renderer.render(scene, camera);
+    requestAnimationFrame(animate);
+  };
+
+  animate();
+</script>
